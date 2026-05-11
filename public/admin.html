@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Resultater</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0908;
+      --surface: #141210;
+      --card: #1c1916;
+      --border: #2a2520;
+      --amber: #e8a030;
+      --amber-light: #f4bc60;
+      --amber-dim: rgba(232,160,48,0.1);
+      --text: #f0ebe2;
+      --text-muted: #7a7060;
+      --green: #4caf80;
+      --radius: 14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ─── TOP BAR ─── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.3; }
+    }
+    .topbar-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(76, 175, 128, 0.12);
+      border: 1px solid rgba(76, 175, 128, 0.3);
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    .last-updated {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── MAIN ─── */
+    .main { padding: 40px; max-width: 1400px; margin: 0 auto; }
+
+    /* ─── STAT CARDS ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1;
+    }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ─── BURGER GRID ─── */
+    .burger-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+    .burger-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .burger-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--amber-dim) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .burger-card.has-count::before { opacity: 1; }
+    .burger-card.leader {
+      border-color: var(--amber);
+    }
+    .burger-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .burger-emoji { font-size: 2.2rem; line-height: 1; }
+    .burger-count {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1;
+    }
+    .burger-count.zero { color: var(--text-muted); }
+    .burger-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .burger-pct {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .bar-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--amber);
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+    .leader-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--amber);
+      color: #0a0908;
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 12px;
+    }
+
+    /* ─── ENTRIES TABLE ─── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody td { padding: 14px 20px; font-size: 0.88rem; vertical-align: middle; }
+    .td-num { color: var(--text-muted); font-size: 0.78rem; font-family: monospace; }
+    .td-time { color: var(--text-muted); font-size: 0.78rem; }
+    .td-burger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+    }
+    .td-type-pill {
+      display: inline-block;
+      background: var(--amber-dim);
+      border: 1px solid rgba(232,160,48,0.2);
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--amber-light);
+      letter-spacing: 0.06em;
+    }
+    .expand-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .expand-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .answers-row { display: none; background: var(--surface); }
+    .answers-row.open { display: table-row; }
+    .answers-row td { padding: 16px 20px 20px; }
+    .answers-list { display: flex; flex-direction: column; gap: 8px; }
+    .answer-item {
+      display: flex;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .answer-q {
+      font-weight: 600;
+      color: var(--text);
+      flex-shrink: 0;
+      width: 180px;
+    }
+
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .empty-state .emoji { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+    @media (max-width: 700px) {
+      .main { padding: 20px; }
+      .topbar { padding: 16px 20px; }
+      .answer-q { width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-dot"></div>
+      <span class="topbar-title">Hamburger Test — Admin</span>
+    </div>
+    <div class="topbar-right">
+      <span class="last-updated" id="last-updated">Laster...</span>
+      <span class="live-badge"><span class="live-dot"></span>Live</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Totalt fullført</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-sub">deltakere</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ledende type</div>
+        <div class="stat-value" id="stat-leader-emoji">—</div>
+        <div class="stat-sub" id="stat-leader-name">ingen ennå</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Siste innsendt</div>
+        <div class="stat-value" style="font-size:1.4rem" id="stat-latest">—</div>
+        <div class="stat-sub" id="stat-latest-time">–</div>
+      </div>
+    </div>
+
+    <p class="section-title">Fordeling per type</p>
+    <div class="burger-grid" id="burger-grid"></div>
+
+    <p class="section-title">Alle svar</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tidspunkt</th>
+            <th>Type burger</th>
+            <th>Råscore</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="entries-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none">
+        <span class="emoji">🍔</span>
+        Ingen har fullført testen ennå. Del lenken og vent!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BURGER_DESCRIPTIONS = {
+      classic:   "Trygg, pålitelig, liker det kjente. Komfort er en dyd.",
+      spicy:     "Spontan, direkte, allergisk mot kjedelige fredagskvelder.",
+      veggie:    "Empatisk, omsorgsfull, hele rommets lim.",
+      double:    "Ambisiøs, intensiv, mener halvveis er bortkastet tid.",
+      truffle:   "Sofistikert, detaljorientert, har mening om alt — og rett.",
+      bbq:       "Avslappet, sosial, trives best når alle har det bra.",
+      korean:    "Kreativ, observant, uforutsigbar på den gode måten.",
+      breakfast: "Ukonvensjonell, frihetssøkende, spiser dessert til frokost.",
+    };
+
+    let expandedRow = null;
+
+    async function fetchData() {
+      try {
+        const res = await fetch("/api/results");
+        if (!res.ok) throw new Error("fetch failed");
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString("no-NO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString("no-NO", { day: "2-digit", month: "short" }) + " " + formatTime(iso);
+    }
+
+    function render(data) {
+      if (!data) {
+        document.getElementById("last-updated").textContent = "Klarte ikke laste data";
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString("no-NO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("last-updated").textContent = "Oppdatert " + now;
+
+      // Stats
+      document.getElementById("stat-total").textContent = data.total;
+
+      const sorted = Object.entries(data.counts).sort((a, b) => b[1] - a[1]);
+      const [leadKey, leadCount] = sorted[0] || ["–", 0];
+      const leadLabel = data.burgerLabels[leadKey];
+      document.getElementById("stat-leader-emoji").textContent = leadLabel ? leadLabel.emoji : "–";
+      document.getElementById("stat-leader-name").textContent = leadLabel ? leadLabel.name : "ingen ennå";
+
+      if (data.entries.length > 0) {
+        const latest = data.entries[data.entries.length - 1];
+        document.getElementById("stat-latest").textContent = latest.burgerLabel.emoji;
+        document.getElementById("stat-latest-time").textContent = formatTime(latest.timestamp);
+      }
+
+      // Burger grid
+      const max = Math.max(...Object.values(data.counts), 1);
+      const grid = document.getElementById("burger-grid");
+      grid.innerHTML = "";
+
+      const orderedBurgers = Object.entries(data.counts)
+        .sort((a, b) => b[1] - a[1]);
+
+      orderedBurgers.forEach(([key, count], i) => {
+        const label = data.burgerLabels[key];
+        const pct = data.total > 0 ? Math.round((count / data.total) * 100) : 0;
+        const barW = data.total > 0 ? Math.round((count / max) * 100) : 0;
+        const isLeader = i === 0 && count > 0;
+
+        const card = document.createElement("div");
+        card.className = "burger-card" + (count > 0 ? " has-count" : "") + (isLeader ? " leader" : "");
+        card.innerHTML = `
+          <div class="burger-card-top">
+            <span class="burger-emoji">${label.emoji}</span>
+            <span class="burger-count ${count === 0 ? 'zero' : ''}">${count}</span>
+          </div>
+          <div class="burger-name">${label.name}</div>
+          <div class="burger-pct">${pct}% av deltakerne${count === 0 ? '' : ' · ' + BURGER_DESCRIPTIONS[key]}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${barW}%"></div></div>
+          ${isLeader ? '<div class="leader-badge">★ I ledelsen</div>' : ''}
+        `;
+        grid.appendChild(card);
+      });
+
+      // Entries table
+      const tbody = document.getElementById("entries-body");
+      const emptyState = document.getElementById("empty-state");
+
+      if (data.entries.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      // Re-render only if count changed (preserve expand state)
+      if (parseInt(tbody.dataset.count || "0") === data.entries.length) return;
+      tbody.dataset.count = data.entries.length;
+
+      tbody.innerHTML = "";
+      [...data.entries].reverse().forEach((entry, i) => {
+        const rowNum = data.entries.length - i;
+        const scoreStr = Object.entries(entry.scores || {})
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([k, v]) => `${data.burgerLabels[k]?.emoji || k} ${v}`)
+          .join("  ");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="td-num">${rowNum}</td>
+          <td class="td-time">${formatDate(entry.timestamp)}</td>
+          <td><div class="td-burger">${entry.burgerLabel.emoji} <span>${entry.burgerLabel.name}</span></div></td>
+          <td><span class="td-type-pill">${scoreStr}</span></td>
+          <td><button class="expand-btn" data-id="${entry.id}">Vis svar ↓</button></td>
+        `;
+
+        const answersRow = document.createElement("tr");
+        answersRow.className = "answers-row";
+        answersRow.id = "answers-" + entry.id;
+        const answerItems = (entry.answers || []).map(a =>
+          `<div class="answer-item">
+            <span class="answer-q">${a.questionText}</span>
+            <span>${a.optionText}</span>
+          </div>`
+        ).join("");
+        answersRow.innerHTML = `<td colspan="5"><div class="answers-list">${answerItems}</div></td>`;
+
+        tbody.appendChild(tr);
+        tbody.appendChild(answersRow);
+
+        tr.querySelector(".expand-btn").addEventListener("click", function () {
+          const id = this.dataset.id;
+          const aRow = document.getElementById("answers-" + id);
+          if (aRow.classList.contains("open")) {
+            aRow.classList.remove("open");
+            this.textContent = "Vis svar ↓";
+          } else {
+            document.querySelectorAll(".answers-row.open").forEach(r => {
+              r.classList.remove("open");
+              r.previousElementSibling?.querySelector(".expand-btn")?.textContent === "Skjul svar ↑" &&
+                (r.previousElementSibling.querySelector(".expand-btn").textContent = "Vis svar ↓");
+            });
+            aRow.classList.add("open");
+            this.textContent = "Skjul svar ↑";
+          }
+        });
+      });
+    }
+
+    async function refresh() {
+      const data = await fetchData();
+      render(data);
+    }
+
+    refresh();
+    setInterval(refresh, 5000); // poll every 5 seconds
+  </script>
+</body>
+</html>

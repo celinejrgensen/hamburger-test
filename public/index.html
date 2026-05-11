@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hva slags type er du?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0c0a;
+      --surface: #1a1714;
+      --border: #2e2a24;
+      --amber: #e8a030;
+      --amber-light: #f4bc60;
+      --amber-dim: rgba(232, 160, 48, 0.12);
+      --text: #f0ebe2;
+      --text-muted: #8a8070;
+      --radius: 16px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .screen { display: none; width: 100%; max-width: 680px; animation: fadeUp 0.5s ease both; }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── INTRO ─── */
+    .intro-wrap { text-align: center; padding: 60px 32px; }
+    .eyebrow {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 28px;
+    }
+    .intro-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800; line-height: 1.1; margin-bottom: 24px;
+    }
+    .intro-title em { font-style: normal; color: var(--amber); }
+    .intro-sub {
+      color: var(--text-muted); font-size: 1.05rem; line-height: 1.7;
+      max-width: 460px; margin: 0 auto 48px;
+    }
+    .orb {
+      width: 160px; height: 160px; border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, #f4bc60, #c06010 60%, #3a1a05);
+      margin: 0 auto 52px;
+      box-shadow: 0 0 80px rgba(232,160,48,0.25), 0 0 200px rgba(232,160,48,0.08);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); box-shadow: 0 0 80px rgba(232,160,48,0.25); }
+      50%      { transform: scale(1.04); box-shadow: 0 0 120px rgba(232,160,48,0.4); }
+    }
+
+    /* ─── BUTTON ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--amber); color: #0e0c0a;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1rem; letter-spacing: 0.02em;
+      padding: 16px 36px; border: none; border-radius: 100px;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn:hover { background: var(--amber-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(232,160,48,0.35); }
+    .btn:active { transform: translateY(0); }
+    .btn svg { width: 18px; height: 18px; }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    /* ─── QUIZ ─── */
+    .quiz-header { margin-bottom: 40px; }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .progress-label { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .progress-track { height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--amber); border-radius: 999px; transition: width 0.45s cubic-bezier(.4,0,.2,1); }
+
+    .question-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 40px 36px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .question-number {
+      font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 18px;
+    }
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.15rem, 3vw, 1.5rem);
+      font-weight: 700; line-height: 1.35; margin-bottom: 32px;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      background: transparent; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 16px 20px; text-align: left;
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.95rem; line-height: 1.5; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .option:hover { border-color: var(--amber); background: var(--amber-dim); transform: translateX(4px); }
+    .option.selected { border-color: var(--amber); background: var(--amber-dim); }
+    .option-letter {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700;
+      opacity: 0.5; transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .option:hover .option-letter, .option.selected .option-letter {
+      opacity: 1; background: var(--amber); border-color: var(--amber); color: #0e0c0a;
+    }
+    .quiz-footer { display: flex; justify-content: flex-end; margin-top: 28px; }
+    .btn-ghost {
+      background: transparent; border: 1.5px solid var(--border); color: var(--text-muted);
+      box-shadow: none;
+    }
+    .btn-ghost:not(:disabled):hover { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); box-shadow: none; }
+
+    /* ─── RESULT ─── */
+    .result-wrap { text-align: center; padding: 72px 32px; }
+    .result-icon { font-size: 5rem; margin-bottom: 32px; animation: bounce 2s ease-in-out infinite; }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-14px) rotate(3deg); }
+    }
+    .result-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800; line-height: 1.15; margin-bottom: 20px;
+    }
+    .result-title em { font-style: normal; color: var(--amber); }
+    .result-sub { color: var(--text-muted); font-size: 1rem; line-height: 1.8; max-width: 400px; margin: 0 auto 12px; }
+    .result-sub strong { color: var(--text); }
+    .sparkle-row { display: flex; justify-content: center; gap: 6px; margin-top: 36px; font-size: 1.4rem; }
+    .sparkle-row span { animation: pop 0.4s ease both; }
+    .sparkle-row span:nth-child(1) { animation-delay: 0.1s; }
+    .sparkle-row span:nth-child(2) { animation-delay: 0.22s; }
+    .sparkle-row span:nth-child(3) { animation-delay: 0.34s; }
+    .sparkle-row span:nth-child(4) { animation-delay: 0.46s; }
+    .sparkle-row span:nth-child(5) { animation-delay: 0.58s; }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.2) rotate(-15deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .tag-secret {
+      display: inline-block; margin-top: 36px;
+      background: var(--amber-dim); border: 1px solid rgba(232,160,48,0.3);
+      border-radius: 100px; padding: 10px 24px;
+      font-size: 0.82rem; font-weight: 500; color: var(--amber-light); letter-spacing: 0.05em;
+    }
+    .saving-indicator {
+      margin-top: 24px; font-size: 0.78rem; color: var(--text-muted);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .saving-indicator.visible { opacity: 1; }
+
+    @media (max-width: 540px) {
+      .question-card { padding: 28px 20px; }
+      .intro-wrap, .result-wrap { padding: 48px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════ INTRO ══════════════ -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-wrap">
+      <p class="eyebrow">En liten test om deg</p>
+      <div class="orb"></div>
+      <h1 class="intro-title">Hva slags type<br>er <em>egentlig</em> du?</h1>
+      <p class="intro-sub">
+        10 spørsmål. Ingen riktige svar.<br>
+        Bare det svaret du innerst inne vet er det riktige — uansett hva du sier høyt.
+      </p>
+      <button class="btn" onclick="startQuiz()">
+        La oss finne ut
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ QUIZ ══════════════ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="progress-row">
+        <span class="progress-label" id="progress-text">Spørsmål 1 av 10</span>
+        <span class="progress-label" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="question-card" id="question-card">
+      <p class="question-number" id="q-number">01 / 10</p>
+      <h2 class="question-text" id="q-text"></h2>
+      <div class="options" id="q-options"></div>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn btn-ghost" id="btn-next" onclick="nextQuestion()" disabled>
+        Neste
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULT ══════════════ -->
+  <div class="screen" id="screen-result">
+    <div class="result-wrap">
+      <div class="result-icon">🔮</div>
+      <h1 class="result-title">Vi vet<br>hvem du er, <em>nå.</em></h1>
+      <p class="result-sub">
+        Svaret ditt er registrert og trygt forvart.<br>
+        <strong>Du finner ut resten snart</strong> — men da på ordentlig.
+      </p>
+      <p class="result-sub">
+        Inntil videre: hold tungen rett i munnen og vent spent.
+      </p>
+      <div class="sparkle-row">
+        <span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span>
+      </div>
+      <div>
+        <span class="tag-secret">🤐 Din type er hemmelig — foreløpig</span>
+      </div>
+      <p class="saving-indicator" id="saving-indicator">Lagrer svarene dine...</p>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        text: "Fredagskveld — vær ærlig, hva skjer egentlig?",
+        options: [
+          { text: "Hjemme i pysjamas med en film jeg kan på rams. Det er ikke trist, det er et valg.", scores: { classic: 3 } },
+          { text: "Sitter i en Uber uten plan. Destinasjon bestemmes underveis. Slik liker jeg det.", scores: { spicy: 3 } },
+          { text: "Hjemme hos noen med altfor mye mat og akkurat passe mye vin. Perfekt.", scores: { veggie: 2, bbq: 2 } },
+          { text: "Oppdaterer den fargekodede kalenderen min og kaller det selvpleie. Fordi det er det.", scores: { truffle: 3 } },
+        ],
+      },
+      {
+        text: "Det oppstår en konflikt. Hva gjør den versjonen av deg som er litt for ærlig?",
+        options: [
+          { text: "Sier det rett ut. Livet er for kort for passiv aggresjon og spørsmål folk allerede vet svaret på.", scores: { spicy: 3, double: 1 } },
+          { text: "Tar en pust, analyserer situasjonen fra tre vinkler og gir et skremmende gjennomtenkt svar.", scores: { truffle: 2, korean: 1 } },
+          { text: "Ser etter en løsning alle kan leve med. Noen må jo være den fornuftige.", scores: { veggie: 3 } },
+          { text: "Trekker meg unna, later som ingenting og håper det løser seg av seg selv. Spoiler: det gjør det ikke.", scores: { classic: 2, breakfast: 1 } },
+        ],
+      },
+      {
+        text: "Du skal ta et valg du ikke er helt sikker på. Fremgangsmåten din?",
+        options: [
+          { text: "Magefølelsen har rett. Nesten alltid. Nok.", scores: { spicy: 2, breakfast: 2 } },
+          { text: "Excel-ark med vektede poengsummer for hvert alternativ. Det er ikke sykt, det er effektivt.", scores: { truffle: 3 } },
+          { text: "Ringer alle jeg stoler på og veier det hele. Demokrati i privat regi.", scores: { veggie: 2, bbq: 1 } },
+          { text: "Gjør begge delene og litt til. Halvveis er ikke et ord jeg forholder meg til.", scores: { double: 3 } },
+        ],
+      },
+      {
+        text: "Det åpner en ny restaurant i nabolaget. Din ærligste reaksjon?",
+        options: [
+          { text: "Irrelevant. Jeg har allerede en favoritt og ser ingen grunn til å skifte.", scores: { classic: 3 } },
+          { text: "Er der dag 1. Bestiller det rareste på menyen. Uten å lese hva det er.", scores: { spicy: 2, korean: 1 } },
+          { text: "Leser 47 anmeldelser, scroller gjennom 200 Instagram-bilder og bestemmer meg så.", scores: { truffle: 3 } },
+          { text: "Samler hele gjengen. Bare bedre med mange. Alltid.", scores: { bbq: 3 } },
+        ],
+      },
+      {
+        text: "Folk som kjenner deg vil, om de er ærlige, si at du er...",
+        options: [
+          { text: "Pålitelig. \"Ring dem om det butter imot\" — og det mener de oppriktig.", scores: { classic: 2, bbq: 1 } },
+          { text: "En naturkraft. Aldri stille, alltid i gang, umulig å ignorere.", scores: { double: 2, spicy: 1 } },
+          { text: "Den omsorgfulle. Folk vet at omsorgen er ekte, ikke bare høflighet.", scores: { veggie: 3 } },
+          { text: "Fullstendig uforutsigbar. Men på den måten som gjør livet mer interessant.", scores: { breakfast: 2, korean: 1 } },
+          { text: "Kresne. Men bare fordi du faktisk vet hva kvalitet betyr.", scores: { truffle: 3 } },
+        ],
+      },
+      {
+        text: "Regler. Hva er de egentlig til for?",
+        options: [
+          { text: "Å følges. Det er hele poenget. Uten regler er det bare kaos.", scores: { classic: 3 } },
+          { text: "Å brytes — men med stil og et minimum av konsekvenser.", scores: { spicy: 2, breakfast: 1 } },
+          { text: "Å diskuteres. Blind lydighet er litt 1984.", scores: { korean: 2, double: 1 } },
+          { text: "Å ta vare på hverandre. Derfor bryr jeg meg om dem.", scores: { veggie: 3 } },
+        ],
+      },
+      {
+        text: "Stresset. Alt føles for mye. Din strategi?",
+        options: [
+          { text: "Lang tur ute, alene. Naturen rydder alltid hodet. Alltid.", scores: { veggie: 2, classic: 1 } },
+          { text: "Ny plan, ny liste. Kontroll er min form for terapi.", scores: { truffle: 2, double: 1 } },
+          { text: "Ringer noen, setter seg ned med noe godt og prater det ut.", scores: { bbq: 3 } },
+          { text: "Kaster meg ut i noe nytt og glemmer det eksisterende stresset helt.", scores: { spicy: 2, breakfast: 1 } },
+        ],
+      },
+      {
+        text: "Ferie — hvordan ser planleggingsprosessen din ut?",
+        options: [
+          { text: "Alt er booket og dokumentert seks måneder i forveien. Selve planleggingen er halve ferien.", scores: { truffle: 3 } },
+          { text: "Flybilletten kjøpes kvelden før. Kaos er en del av opplevelsen.", scores: { spicy: 2, breakfast: 1 } },
+          { text: "En hytte eller leilighet med folk jeg er glad i. Enkelt, riktig.", scores: { bbq: 2, classic: 1 } },
+          { text: "Premium alt. Dårlig ferie er bortkastet avspasering.", scores: { double: 3 } },
+        ],
+      },
+      {
+        text: "På en fest — der er du...",
+        options: [
+          { text: "Kjenner alle innen en time og har allerede byttet nummer med tre. Det er en ferdighet.", scores: { spicy: 2, double: 1 } },
+          { text: "Fordypet i en to timers samtale med én person i et hjørne. Det er egentlig bedre.", scores: { truffle: 2, veggie: 1 } },
+          { text: "Den stille observatøren som sitter rolig men får med seg absolutt alt.", scores: { korean: 2, classic: 1 } },
+          { text: "Sjekker at alle andre trives. Noen må gjøre det, og det er alltid meg.", scores: { bbq: 2, veggie: 1 } },
+        ],
+      },
+      {
+        text: "Innerst inne — hva driver deg egentlig?",
+        options: [
+          { text: "Trygghet. Å vite at livet er forutsigbart og at ting er på plass.", scores: { classic: 3 } },
+          { text: "Frihet. Ingen grenser, ingen faste planer, alltid neste eventyr.", scores: { spicy: 3 } },
+          { text: "Tilhørighet. Menneskene rundt deg er selve meningen.", scores: { veggie: 3 } },
+          { text: "Suksess. Du er her for å gjøre noe som faktisk betyr noe.", scores: { double: 3 } },
+          { text: "Forståelse. Å begripe verden — og deg selv — er livet for deg.", scores: { truffle: 2, korean: 1 } },
+        ],
+      },
+    ];
+
+    const BURGERS = ["classic", "spicy", "veggie", "double", "truffle", "bbq", "korean", "breakfast"];
+
+    let currentQ = 0;
+    let selectedOption = null;
+    let scores = {};
+    let answers = [];
+    const sessionId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    BURGERS.forEach(b => scores[b] = 0);
+
+    function startQuiz() {
+      showScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      const letters = ["A", "B", "C", "D", "E"];
+      const total = QUESTIONS.length;
+      const pct = Math.round((currentQ / total) * 100);
+
+      document.getElementById("progress-text").textContent = `Spørsmål ${currentQ + 1} av ${total}`;
+      document.getElementById("progress-pct").textContent = pct + "%";
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("q-number").textContent =
+        String(currentQ + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      document.getElementById("q-text").textContent = q.text;
+
+      const container = document.getElementById("q-options");
+      container.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+        btn.onclick = () => selectOption(i, btn);
+        container.appendChild(btn);
+      });
+
+      selectedOption = null;
+      document.getElementById("btn-next").disabled = true;
+
+      const card = document.getElementById("question-card");
+      card.style.transition = "none";
+      card.style.opacity = "0";
+      card.style.transform = "translateY(14px)";
+      requestAnimationFrame(() => {
+        card.style.transition = "opacity 0.35s ease, transform 0.35s ease";
+        card.style.opacity = "1";
+        card.style.transform = "translateY(0)";
+      });
+    }
+
+    function selectOption(index, btn) {
+      document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedOption = index;
+      document.getElementById("btn-next").disabled = false;
+    }
+
+    function nextQuestion() {
+      if (selectedOption === null) return;
+
+      const q = QUESTIONS[currentQ];
+      const chosen = q.options[selectedOption];
+
+      answers.push({
+        questionIndex: currentQ,
+        questionText: q.text,
+        optionIndex: selectedOption,
+        optionText: chosen.text,
+      });
+
+      Object.entries(chosen.scores).forEach(([k, v]) => {
+        scores[k] = (scores[k] || 0) + v;
+      });
+
+      currentQ++;
+      if (currentQ < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById("progress-fill").style.width = "100%";
+      document.getElementById("progress-pct").textContent = "100%";
+
+      const winner = BURGERS.reduce((a, b) => scores[a] >= scores[b] ? a : b);
+
+      showScreen("screen-result");
+      submitResult(winner);
+    }
+
+    async function submitResult(burger) {
+      const indicator = document.getElementById("saving-indicator");
+      indicator.classList.add("visible");
+      try {
+        await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, answers, burger, scores }),
+        });
+        indicator.textContent = "✓ Registrert!";
+      } catch {
+        indicator.textContent = ""; // fail silently — user doesn't need to know
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => {
+        s.classList.remove("active");
+        s.style.display = "none";
+      });
+      const target = document.getElementById(id);
+      target.style.display = "block";
+      void target.offsetWidth;
+      target.classList.add("active");
+    }
+  </script>
+</body>
+</html>
